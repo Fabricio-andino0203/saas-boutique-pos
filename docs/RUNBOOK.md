@@ -98,6 +98,15 @@ Si una migración falla, el contenedor `app` se detiene y se reinicia en bucle s
 
 ## 5. Respaldos
 
+> **Quitados (2026-12-12).** El servicio de respaldos diarios (`cron-respaldos` en Railway y su bucket `respaldos`) se borró, y el
+> código de respaldos, restauración, bases apartadas y su página del panel se quitó del repositorio. Ya no hay copias automáticas
+> de la base ni de las fotos: no se puede volver atrás tras un borrado. Si se quiere una copia de seguridad, hay que hacerla a mano
+> (p. ej. un volcado de la base que se guarde fuera de Railway) y decidirlo a propósito.
+>
+> Las tablas `TenantBackup`, `Plan.backupRetentionDays` y las demás de la base central se dejaron en la base para no hacer una
+> migración de producción sin revisarla; ya no las usa el código. El contenido de esta sección y de las §6 y §16 describe el sistema
+> anterior y no aplica.
+
 - **Qué:** un volcado completo de Postgres (`pg_dump`), cifrado con AES-256 y la clave `BACKUP_PASSPHRASE`, a las 02:00 todos los días. Si al arrancar no hay ninguno de las últimas 24 horas, hace uno de inmediato. Cada uno se **comprueba** (se descifra completo y se lee su índice) antes de conservarlo; si no se puede leer, no queda archivo y el registro dice `backup.verify_failed`.
 - **Dónde:** `./backups/boutique-AAAAMMDDTHHMMSSZ.dump.enc` (hora UTC en el nombre). Se conservan 30 días (`BACKUP_RETENTION_DAYS`).
 - **Cómo saber que funciona:** `dc ps` muestra `backup` como `healthy` solo si hay un respaldo de las últimas 26 horas. `dc logs backup` muestra `backup.done` con el tamaño y la cantidad de ventas.
@@ -447,6 +456,8 @@ Los plazos se ajustan por negocio en **Ajustar vencimiento** (días de gracia 0�
 - En solo lectura, `db` corta las escrituras de las tablas del negocio; no vigila SQL crudo de lectura (`$queryRaw`), que la aplicación usa solo para leer y para candados dentro de transacciones.
 
 ## 16. Plataforma SaaS: respaldos por negocio, uso, alertas y soporte (Etapa 5)
+
+> Los respaldos de esta etapa se quitaron el 2026-12-12 (ver §5). Uso, alertas y soporte siguen vigentes.
 
 > Solo aplica con `TENANCY_MODE=multi` (§13). Diseño, pruebas y límites: `docs/SAAS_ETAPA_5.md`. Los comandos de la aplicación corren con `dc exec app pnpm …`; los del servicio de respaldos, con `dc exec -T backup /scripts/…`. Todo lo que cambia algo queda en la auditoría de la plataforma, y el panel lo hace con tu contraseña de confirmación.
 

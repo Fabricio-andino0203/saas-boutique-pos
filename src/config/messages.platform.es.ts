@@ -38,7 +38,6 @@ export const platformMessages = {
     summary: "Resumen",
     tenants: "Negocios",
     plans: "Planes",
-    backups: "Respaldos",
     admins: "Administradores",
     audit: "Auditoría",
     account: "Mi cuenta",
@@ -248,8 +247,6 @@ export const platformMessages = {
       sections: {
         orphanDatabases: "Bases del servidor que ningún negocio reclama",
         orphanRoles: "Roles del servidor que ningún negocio reclama",
-        replacedDatabases:
-          "Bases apartadas por una restauración (no es un error: bórralas cuando ya no las necesites)",
         missingDatabases: "Negocios cuya base no está en el servidor",
         missingArchives: "Negocios archivados cuya base archivada no está",
         staleRuns: "Altas «en marcha» sin signos de vida (retómalas o deshazlas)",
@@ -475,9 +472,6 @@ export const platformMessages = {
         trialDays: "Días de prueba",
         trialHint:
           "Los negocios nuevos empiezan en prueba. Con 0 no hay prueba: quedan en gracia hasta el primer pago.",
-        backupRetentionDays: "Días que se conservan los respaldos",
-        backupRetentionHint:
-          "De 7 a 3650 días. Pasado ese tiempo se borran los respaldos diarios; sin plan, 30 días.",
         limits: "Límites",
         limitsHint:
           "Vacío = sin límite. Si un negocio ya usa más, no se borra nada: solo se impide crear más.",
@@ -593,7 +587,6 @@ export const platformMessages = {
       limit: "Los límites son números enteros de cero o más (vacío = sin límite).",
       features: "Elige solo módulos que existen.",
       trialDays: "Los días de prueba van de 0 a 365.",
-      backupRetention: "Los días que se conservan los respaldos van de 7 a 3650.",
       sortOrder: "El orden es un número de 0 a 1000.",
       amount: "El monto del pago debe ser mayor que cero.",
       method: "Elige cómo se pagó.",
@@ -710,11 +703,6 @@ export const platformMessages = {
     control: "la base central de la plataforma",
     limitKinds: { users: "usuarios", products: "productos" },
     messages: {
-      backup_failed: "El último respaldo de {who} falló y no hay uno bueno reciente.",
-      backup_never: "{who} no tiene ningún respaldo bueno.",
-      backup_stale: "El último respaldo bueno de {who} tiene más de 26 horas.",
-      backup_service_stalled:
-        "Hay {detail} respaldo(s) pedido(s) que nadie atiende hace más de 10 minutos: revisa que el servicio de respaldos esté corriendo.",
       migration_failed: "{who} está en mantenimiento: su última actualización de datos falló.",
       provisioning_failed: "El alta de {who} no terminó: retómala o deshazla.",
       server_database_missing:
@@ -727,8 +715,6 @@ export const platformMessages = {
         "Hay {detail} sesión(es) de soporte abierta(s) ahora: alguien está mirando datos de un negocio.",
       store_unrestricted:
         "{who} atiende con la cuenta principal del servidor: dale su propio rol limitado con «pnpm tenants:limit-store {detail}».",
-      retired_databases:
-        "Hay {detail} base(s) apartada(s) (archivadas o reemplazadas) que se pueden borrar cuando ya no se necesiten.",
     },
   },
   /** Uso por negocio (Etapa 5). */
@@ -751,113 +737,7 @@ export const platformMessages = {
     of: "{used} de {limit}",
     mb: "{n} MB",
     never: "Nunca",
-  },
-  /** Respaldos por negocio (Etapa 5). */
-  backups: {
-    title: "Respaldos",
-    description:
-      "Cada negocio se respalda por separado, con su propia llave y los días de su plan. A diario y a pedido.",
-    states: {
-      ok: "Al día",
-      stale: "Atrasado",
-      failed: "Falló",
-      never: "Sin respaldo",
-      pending: "Pendiente",
-    },
-    columns: {
-      tenant: "Negocio",
-      state: "Estado",
-      lastOk: "Último respaldo bueno",
-      retention: "Se conserva",
-      when: "Fecha",
-      kind: "Tipo",
-      size: "Tamaño",
-      file: "Archivo",
-      keepUntil: "Se conserva hasta",
-    },
-    attention: {
-      title: "Respaldos que piden atención",
-      empty: "Todos los respaldos están al día.",
-      control: "Base central de la plataforma",
-    },
-    control: "Base central de la plataforma",
-    controlHint:
-      "Guarda negocios, planes, administradores y auditoría. Sin la llave maestra (PLATFORM_MASTER_KEY) no sirve: guárdala fuera del servidor.",
-    never: "Nunca",
-    days: "{n} días",
-    daysServer: "{n} días (valor del servidor)",
-    open: "Hay uno pedido o en marcha",
-    empty: "Todavía no hay negocios con base de datos que respaldar.",
-    triggers: { SCHEDULED: "Diario", MANUAL: "A pedido", FINAL: "Final" },
-    statuses: {
-      REQUESTED: "Pedido",
-      RUNNING: "En marcha",
-      OK: "Bueno",
-      FAILED: "Falló",
-    },
-    pruned: "Retirado por la retención",
-    detail: {
-      title: "Respaldos",
-      empty: "Todavía no tiene respaldos.",
-      state: "Estado",
-      retention: "Se conservan",
-      requestNow: "Respaldar ahora",
-      requestHint: "Pide un respaldo ahora; tarda unos segundos. Recarga la página para verlo.",
-      requested: "Pedido. El servicio de respaldos lo hace en unos segundos.",
-      relink: "Terminar la restauración",
-      relinkHint:
-        "Tras restaurar su base: deja al día el rol, los permisos y la versión de los datos, y comprueba que puede entrar.",
-      relinked:
-        "Listo: el negocio puede entrar a su base. Versión de datos {from} → {to}; vio {users} usuario(s). Falta revisar los libros con db:verify.",
-      restoreTitle: "Cómo restaurarlo",
-      restoreIntro:
-        "Restaurar vuelve a la fecha del respaldo: lo vendido después se pierde. Hazlo con el negocio suspendido.",
-      restoreSteps: [
-        "Suspende el negocio (arriba, en Acciones).",
-        "Restaura su base. La actual no se borra: queda guardada como z_replaced_…",
-        "Termina la restauración (botón de arriba, o pnpm tenants:relink).",
-        "Revisa que los libros cuadran.",
-        "Reactiva el negocio.",
-      ],
-      noUsable: "No hay un respaldo bueno y vigente: no hay de dónde restaurar.",
-    },
-    actions: {
-      confirmPassword: "Tu contraseña",
-      requestControl: "Respaldar la base central ahora",
-    },
-    retired: {
-      title: "Bases apartadas",
-      description:
-        "Bases que el sistema nunca borra solo: de negocios dados de baja y las que dejó apartadas una restauración. Para borrar una hace falta antes un volcado final comprobado.",
-      empty: "No hay bases apartadas.",
-      unavailable: "Falta TENANT_PROVISIONING_URL en el servidor: no se puede ver.",
-      columns: {
-        database: "Base",
-        kind: "Qué es",
-        tenant: "Negocio",
-        since: "Desde",
-        dump: "Volcado final",
-      },
-      kinds: {
-        archived: "Archivada (negocio dado de baja)",
-        replaced: "Reemplazada por una restauración",
-      },
-      dump: {
-        none: "Sin volcado",
-        open: "Pedido o en marcha",
-        failed: "Falló",
-        ok: "Listo",
-      },
-      keepUntil: "se conserva hasta",
-      requestDump: "Guardar el volcado final",
-      requestDumpHint:
-        "Pide un volcado cifrado y comprobado de esta base. Sin él no se puede borrar.",
-      dumpRequested: "Pedido; recarga la página en unos segundos.",
-      drop: "Borrar definitivamente",
-      dropHint: "Borra la base del servidor. No se puede deshacer: solo queda el volcado final.",
-      confirmName: "Escribe el nombre de la base para confirmar",
-      dropped: "La base se borró. El volcado final se conserva.",
-    },
+    confirmPassword: "Tu contraseña",
   },
   validation: {
     tenantSlug: "El subdominio solo puede tener minúsculas, números y guiones (hasta 40).",

@@ -3,31 +3,7 @@ import { describe, expect, it } from "vitest";
 import { platformMessages } from "@/config/messages.platform.es";
 import { describeAlert } from "@/modules/platform/alert-text";
 import { ALERT_CODES, needsAction, type PlatformAlert } from "@/modules/platform/alerts";
-import { parseReplacedName } from "@/modules/platform/retired";
 import { nearLimit, USAGE_METRICS } from "@/modules/platform/usage";
-
-describe("parseReplacedName", () => {
-  it("reads the business and the moment (UTC) out of the name a restore gives to the database it sets aside", () => {
-    const parsed = parseReplacedName("z_replaced_t_cmvxvvwn40000qcnfk0ad4zjp_20261101134740");
-    expect(parsed?.tenantId).toBe("cmvxvvwn40000qcnfk0ad4zjp");
-    expect(parsed?.at.toISOString()).toBe("2026-11-01T13:47:40.000Z");
-  });
-
-  it("rejects anything that is not exactly that shape", () => {
-    for (const name of [
-      "z_archived_cmvxvvwn40000qcnfk0ad4zjp",
-      "t_cmvxvvwn40000qcnfk0ad4zjp",
-      "z_replaced_cmvxvvwn40000qcnfk0ad4zjp_20261101134740", // falta la «t_»
-      "z_replaced_t_abc_2026", // fecha corta
-      "z_replaced_t_abc_20261101134740_x",
-      "z_replaced_t_ABC_20261101134740",
-      "z_replaced_t_abc_20261301134740", // mes 13
-      "",
-    ]) {
-      expect(parseReplacedName(name), name).toBeNull();
-    }
-  });
-});
 
 describe("nearLimit", () => {
   it("is true from 90 % of a cap and never for an unlimited or zero cap", () => {
@@ -80,24 +56,7 @@ describe("alerts", () => {
     }
   });
 
-  it("names the business, or the control database, and links where it can be handled", () => {
-    expect(
-      describeAlert({
-        code: "backup_failed",
-        severity: "critical",
-        slug: "tienda-a",
-        name: "Tienda A",
-      }),
-    ).toEqual({
-      text: "El último respaldo de Tienda A falló y no hay uno bueno reciente.",
-      href: "/negocios/tienda-a",
-    });
-    expect(describeAlert({ code: "backup_stale", severity: "warning", detail: "control" })).toEqual(
-      {
-        text: "El último respaldo bueno de la base central de la plataforma tiene más de 26 horas.",
-        href: "/respaldos",
-      },
-    );
+  it("names the business and links where it can be handled", () => {
     expect(
       describeAlert({
         code: "near_limit",

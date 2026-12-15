@@ -7,14 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/shared/notice";
 import { platformMessages } from "@/config/messages.platform.es";
 import { useRefreshOnSuccess } from "@/modules/platform/components/use-redirect-on-state";
-import {
-  dropRetiredDatabaseAction,
-  refreshUsageAction,
-  requestFinalDumpAction,
-} from "@/modules/platform/retired-actions";
+import { refreshUsageAction } from "@/modules/platform/usage-actions";
 import type { PlatformFormState } from "@/modules/platform/schemas";
-
-const retired = platformMessages.backups.retired;
 
 type Action = (previous: PlatformFormState, formData: FormData) => Promise<PlatformFormState>;
 
@@ -51,7 +45,7 @@ function ConfirmForm({
         <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
             <label htmlFor={`${id}-password`} className="text-muted-foreground block text-sm">
-              {platformMessages.backups.actions.confirmPassword}
+              {platformMessages.usage.confirmPassword}
             </label>
             <Input
               id={`${id}-password`}
@@ -75,38 +69,6 @@ function ConfirmForm({
         {state?.success ? <Notice tone="success">{state.success}</Notice> : null}
       </form>
     </details>
-  );
-}
-
-export function FinalDumpForm({ database }: { database: string }) {
-  return (
-    <ConfirmForm
-      id={`final-dump-${database}`}
-      label={retired.requestDump}
-      hint={retired.requestDumpHint}
-      action={requestFinalDumpAction}
-      hidden={{ database }}
-    />
-  );
-}
-
-export function DropDatabaseForm({ database }: { database: string }) {
-  return (
-    <ConfirmForm
-      id={`drop-${database}`}
-      label={retired.drop}
-      hint={retired.dropHint}
-      action={dropRetiredDatabaseAction}
-      hidden={{ database }}
-      destructive
-    >
-      <div className="space-y-1">
-        <label htmlFor={`drop-${database}-confirm`} className="text-muted-foreground block text-sm">
-          {retired.confirmName}
-        </label>
-        <Input id={`drop-${database}-confirm`} name="confirm" autoComplete="off" required />
-      </div>
-    </ConfirmForm>
   );
 }
 

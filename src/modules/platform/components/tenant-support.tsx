@@ -12,7 +12,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { platformMessages } from "@/config/messages.platform.es";
 import { formatLocalDateTime } from "@/lib/dates";
-import { BACKED_UP_STATUSES } from "@/modules/platform/backups";
+import { STATUSES_WITH_DATABASE } from "@/modules/platform/db-statuses";
 import { CloseSupportForm, OpenSupportForm } from "@/modules/platform/components/support-forms";
 import { getOpenSupportSession, isOpen, listSupportSessions } from "@/modules/platform/support";
 
@@ -30,7 +30,7 @@ export async function TenantSupport({
   tenantStatus: string;
   adminId: string;
 }) {
-  if (!(BACKED_UP_STATUSES as string[]).includes(tenantStatus)) {
+  if (!(STATUSES_WITH_DATABASE as string[]).includes(tenantStatus)) {
     return null;
   }
   const [current, history] = await Promise.all([

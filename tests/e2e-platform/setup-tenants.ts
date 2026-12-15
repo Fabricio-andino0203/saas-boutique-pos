@@ -97,19 +97,6 @@ async function main(): Promise<void> {
       },
     });
   }
-  // Un respaldo que falló hace dos horas en el negocio B: el panel debe mostrarlo como algo que atender.
-  await controlDb.tenantBackup.create({
-    data: {
-      scope: "TENANT",
-      tenantId: TENANTS.b.id,
-      database: `t_${TENANTS.b.id}`,
-      trigger: "SCHEDULED",
-      status: "FAILED",
-      requestedAt: new Date(Date.now() - 2 * 3_600_000),
-      finishedAt: new Date(Date.now() - 2 * 3_600_000),
-      error: "pg_dump falló: la base no respondió",
-    },
-  });
   // Dos negocios dados de baja, con su base archivada en el servidor (borrado guiado desde el panel).
   for (const retired of Object.values(RETIRED)) {
     await ensureDatabase(adminUrl, retired.database);
@@ -124,22 +111,6 @@ async function main(): Promise<void> {
       },
     });
   }
-  // La segunda ya tiene su volcado final: lo que el servicio de respaldos deja anotado cuando lo termina bien.
-  await controlDb.tenantBackup.create({
-    data: {
-      scope: "ARCHIVED",
-      tenantId: RETIRED.dumped.id,
-      database: RETIRED.dumped.database,
-      trigger: "FINAL",
-      status: "OK",
-      fileName: `final-${RETIRED.dumped.database}-20261103T020000Z.dump.enc`,
-      bytes: 125_000,
-      checksum: "d".repeat(64),
-      verifiedAt: new Date(),
-      finishedAt: new Date(),
-      keepUntil: new Date(Date.now() + 365 * 86_400_000),
-    },
-  });
   // La plantilla se conserva: el alta desde el panel copia de ella (se quita con --drop).
   console.log(`Negocios de prueba listos: ${tenants.map((tenant) => tenant.slug).join(", ")}`);
 }

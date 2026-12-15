@@ -70,7 +70,6 @@ export async function savePlanAction(
     price: text(formData, "price"),
     interval: text(formData, "interval"),
     trialDays: text(formData, "trialDays"),
-    backupRetentionDays: text(formData, "backupRetentionDays"),
     sortOrder: text(formData, "sortOrder"),
     limitUsers: text(formData, "limitUsers"),
     limitProducts: text(formData, "limitProducts"),
@@ -102,7 +101,6 @@ export async function savePlanAction(
         },
         features: formData.getAll("features").map(String),
         trialDays: requiredInt(formData, "trialDays"),
-        backupRetentionDays: requiredInt(formData, "backupRetentionDays"),
         sortOrder: requiredInt(formData, "sortOrder"),
         isActive: formData.get("isActive") === "on",
       };

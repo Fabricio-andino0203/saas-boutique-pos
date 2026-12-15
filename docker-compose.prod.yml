@@ -89,52 +89,6 @@ services:
       - "3000"
     logging: *logging
 
-  backup:
-    build: ./docker/backup
-    image: boutique-pos-backup:latest
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      PGHOST: db
-      PGUSER: ${POSTGRES_USER}
-      PGPASSWORD: ${POSTGRES_PASSWORD}
-      PGDATABASE: ${POSTGRES_DB:-boutique_pos}
-      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?define BACKUP_PASSPHRASE en .env.production}
-      BACKUP_TIME: ${BACKUP_TIME:-02:00}
-      # Un negocio sin plan conserva sus respaldos este tiempo; con plan, los días del plan (Planes → Días que se conservan los respaldos).
-      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
-      # Cuántos respaldos se hacen a la vez. Uno por uno basta para pocos negocios; con cientos, 4 acortan mucho la ventana.
-      BACKUP_PARALLEL: ${BACKUP_PARALLEL:-1}
-      # Cuánto se guarda el volcado final de una base archivada (el que se exige antes de borrarla).
-      FINAL_BACKUP_RETENTION_DAYS: ${FINAL_BACKUP_RETENTION_DAYS:-365}
-      # Cada cuántos segundos revisa si se pidió un respaldo desde el panel.
-      BACKUP_POLL_SECONDS: ${BACKUP_POLL_SECONDS:-15}
-      # Con varios negocios también se respalda la base CENTRAL de la plataforma (control-*.dump.enc).
-      TENANCY_MODE: ${TENANCY_MODE:-single}
-      POSTGRES_CONTROL_DB: ${POSTGRES_CONTROL_DB:-boutique_pos_control}
-      TZ: ${TZ:-America/Tegucigalpa}
-    volumes:
-      # Una carpeta normal del servidor: ahí quedan los archivos cifrados para copiarlos fuera del equipo.
-      - ${BACKUP_PATH:-./backups}:/backups
-      # Las fotos de los productos, solo lectura: se archivan (photos-….tar.enc) junto al volcado de cada negocio.
-      - uploads:/photos:ro
-    healthcheck:
-      # "Sano" = hay un respaldo de las últimas 26 horas (y, con varios negocios, también de la base central). Si los
-      # respaldos se detienen, `docker compose ps` lo muestra.
-      test:
-        - CMD-SHELL
-        - >-
-          find /backups -maxdepth 1 -name 'boutique-*.dump.enc' -mmin -1560 | grep -q .
-          && { [ "$${TENANCY_MODE:-single}" != multi ]
-          || find /backups -maxdepth 1 -name 'control-*.dump.enc' -mmin -1560 | grep -q . ; }
-      interval: 1h
-      timeout: 10s
-      retries: 1
-      start_period: 10m
-    logging: *logging
-
   # OPCIONAL, apagado por omisión (`dc --profile pgbouncer up -d`). Se evaluó y no se recomienda salvo que un Postgres
   # administrado limite las conexiones: con un rol por negocio no pone un tope global y cuesta rendimiento (docs/RUNBOOK.md §17).
   pgbouncer:

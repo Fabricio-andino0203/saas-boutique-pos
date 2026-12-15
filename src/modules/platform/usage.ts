@@ -3,7 +3,7 @@ import { parseLimits } from "@/lib/tenancy/billing";
 import { controlDb, type ControlDb } from "@/lib/tenancy/control-db";
 import { withClient } from "@/lib/tenancy/provision-db";
 import { adminUrlFor, readSchemaVersion } from "@/lib/tenancy/provision-steps";
-import { BACKED_UP_STATUSES } from "@/modules/platform/backups";
+import { STATUSES_WITH_DATABASE } from "@/modules/platform/db-statuses";
 import { provisioningConfig, type ProvisioningDeps } from "@/modules/platform/provisioning";
 
 /**
@@ -121,7 +121,7 @@ export async function collectUsage(
 
   const tenants = await client.tenant.findMany({
     where: {
-      status: { in: BACKED_UP_STATUSES },
+      status: { in: STATUSES_WITH_DATABASE },
       dbName: { not: null },
       ...(options.only ? { slug: { in: options.only } } : {}),
     },

@@ -21,7 +21,6 @@ import {
   type ProvisionOutcome,
 } from "../src/modules/platform/provisioning";
 import { reconcileTenants } from "../src/modules/platform/reconcile";
-import { relinkTenant } from "../src/modules/platform/restore";
 import { limitStoreRole } from "../src/modules/platform/store-role";
 import { setTenantCanary } from "../src/modules/platform/tenants";
 import { flagValue, hasFlag, UsageError } from "./lib/tenant-run";
@@ -212,10 +211,6 @@ async function main(): Promise<void> {
       show("Bases del servidor que ningún negocio reclama", report.orphanDatabases);
       show("Roles del servidor que ningún negocio reclama", report.orphanRoles);
       show(
-        "Bases apartadas por una restauración (no es un error; bórralas cuando ya no las necesites)",
-        report.replacedDatabases,
-      );
-      show(
         "Negocios cuya base no está en el servidor",
         report.missingDatabases.map((item) => `${item.slug} (${item.database})`),
       );
@@ -238,17 +233,6 @@ async function main(): Promise<void> {
       }
       return;
     }
-    case "relink": {
-      const report = await relinkTenant(requireArgument(argument, "relink"), context);
-      console.log(
-        `Reconectado: "${report.slug}" (${report.database}). ${report.roleManaged ? "Rol y permisos al día." : "Usa la cuenta principal del servidor."}`,
-      );
-      console.log(
-        `Versión de datos: ${report.schemaFrom ?? "sin versión"} → ${report.schemaTo}. Entró con su rol y vio ${report.usersVisible} usuario(s).`,
-      );
-      console.log(`Falta revisar los libros:  pnpm db:verify --tenant ${report.slug}`);
-      return;
-    }
     case "limit-store": {
       const report = await limitStoreRole(requireArgument(argument, "limit-store"), context);
       console.log(
@@ -257,7 +241,7 @@ async function main(): Promise<void> {
           : `Listo: "${report.slug}" ahora atiende con el rol ${report.role} (solo datos, solo su base).`,
       );
       console.log(
-        `Entró con el rol nuevo y vio ${report.usersVisible} usuario(s). La cuenta principal sigue existiendo para las migraciones, los respaldos y la verificación.`,
+        `Entró con el rol nuevo y vio ${report.usersVisible} usuario(s). La cuenta principal sigue existiendo para las migraciones y la verificación.`,
       );
       console.log(
         "La aplicación toma el cambio en menos de 20 segundos; no hace falta reiniciarla.",
@@ -295,7 +279,7 @@ async function main(): Promise<void> {
     }
     default:
       throw new UsageError(
-        "Uso: pnpm tenants:template | provision | resume <s> | undo <s> | migrate | canary <s> on|off | reconcile | relink <s> | limit-store <s> | delete <s> | cancel-delete <s> | archive <s>",
+        "Uso: pnpm tenants:template | provision | resume <s> | undo <s> | migrate | canary <s> on|off | reconcile | limit-store <s> | delete <s> | cancel-delete <s> | archive <s>",
       );
   }
 }

@@ -17,7 +17,7 @@ import {
   type SupportUserRow,
 } from "@/lib/tenancy/support-reader";
 import { recordPlatformAudit } from "@/modules/platform/audit";
-import { BACKED_UP_STATUSES } from "@/modules/platform/backups";
+import { STATUSES_WITH_DATABASE } from "@/modules/platform/db-statuses";
 import { provisioningConfig, type ProvisioningDeps } from "@/modules/platform/provisioning";
 import type { AdminContext } from "@/modules/platform/service";
 
@@ -134,7 +134,7 @@ export async function openSupportSession(
     throw new ValidationError("Elige cuánto dura la sesión: 15, 30, 60 o 120 minutos");
   }
   const tenant = await tenantBySlug(client, input.slug);
-  if (!tenant.dbName || !BACKED_UP_STATUSES.includes(tenant.status)) {
+  if (!tenant.dbName || !STATUSES_WITH_DATABASE.includes(tenant.status)) {
     throw new ConflictError("Ese negocio no tiene una base de datos que consultar");
   }
 

@@ -15,7 +15,6 @@ import { getVault, setVault, vaultContext } from "@/lib/tenancy/vault";
 import { db } from "@/lib/db";
 import { collectAlerts } from "@/modules/platform/alerts";
 import { startProvisioning } from "@/modules/platform/provisioning";
-import { relinkTenant } from "@/modules/platform/restore";
 import { limitStoreRole } from "@/modules/platform/store-role";
 import {
   closeControlTestDatabase,
@@ -240,26 +239,6 @@ describe("giving the adopted store its own limited role", () => {
         where: { action: "TENANT_STORE_ROLE_LIMITED", tenantId: tenant.id },
       }),
     ).toBe(1);
-  }, 180_000);
-
-  it("is brought back by the restore step on a server that lost the role (disaster recovery)", async () => {
-    const tenant = await provision();
-    await makeItAnAdoptedStore(tenant);
-    await limitStoreRole(tenant.slug, context, { config });
-    await closeAllTenantClients();
-    await withClient(urlFor(adminUrl, { database: tenant.database }), (client) =>
-      client.$executeRawUnsafe(`DROP OWNED BY "t_${tenant.id}"`),
-    );
-    await withClient(urlFor(adminUrl, { database: "postgres" }), async (admin) => {
-      await admin.$executeRawUnsafe(
-        `REVOKE CONNECT ON DATABASE "${tenant.database}" FROM "t_${tenant.id}"`,
-      );
-      await admin.$executeRawUnsafe(`DROP ROLE "t_${tenant.id}"`);
-    });
-
-    const report = await relinkTenant(tenant.slug, context, { config });
-    expect(report).toMatchObject({ roleManaged: true, usersVisible: 1 });
-    expect(await roleExists(adminUrl, `t_${tenant.id}`)).toBe(true);
   }, 180_000);
 
   it("refuses a business that does not exist or has no database", async () => {

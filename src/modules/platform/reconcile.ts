@@ -5,7 +5,6 @@ import {
   listDatabaseNames,
   listManagedResources,
 } from "@/lib/tenancy/provision-steps";
-import { REPLACED_PREFIX } from "@/modules/platform/retired";
 import {
   DEFAULT_STALE_AFTER_MS,
   provisioningConfig,
@@ -28,8 +27,6 @@ const EXPECTS_DATABASE: TenantStatus[] = [
 export type ReconcileReport = {
   /** Bases `t_*` o `z_archived_*` del servidor que ningún negocio reclama. */
   orphanDatabases: string[];
-  /** Bases apartadas por una restauración: no son un error, solo hay que borrarlas cuando ya no se necesiten (borrado guiado). */
-  replacedDatabases: string[];
   /** Roles `t_*` del servidor que ningún negocio reclama. */
   orphanRoles: string[];
   /** Negocios que deberían tener base y no está en el servidor. */
@@ -89,10 +86,7 @@ export async function reconcileTenants(
   }
 
   const report: Omit<ReconcileReport, "ok"> = {
-    orphanDatabases: inventory.databases.filter(
-      (name) => !claimedDatabases.has(name) && !name.startsWith(REPLACED_PREFIX),
-    ),
-    replacedDatabases: inventory.databases.filter((name) => name.startsWith(REPLACED_PREFIX)),
+    orphanDatabases: inventory.databases.filter((name) => !claimedDatabases.has(name)),
     orphanRoles: inventory.roles.filter((name) => !claimedRoles.has(name)),
     missingDatabases: tenants
       .filter((tenant) => EXPECTS_DATABASE.includes(tenant.status) && tenant.dbName)
@@ -118,9 +112,6 @@ export async function reconcileTenants(
   };
   return {
     ...report,
-    // Las bases apartadas por una restauración se muestran, pero no cuentan como algo que no cuadra.
-    ok: Object.entries(report).every(
-      ([key, list]) => key === "replacedDatabases" || list.length === 0,
-    ),
+    ok: Object.values(report).every((list) => list.length === 0),
   };
 }

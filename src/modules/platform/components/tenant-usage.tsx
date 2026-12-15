@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import { platformMessages } from "@/config/messages.platform.es";
 import { formatLocalDateTime } from "@/lib/dates";
-import { BACKED_UP_STATUSES } from "@/modules/platform/backups";
-import { RefreshUsageForm } from "@/modules/platform/components/retired-forms";
+import { STATUSES_WITH_DATABASE } from "@/modules/platform/db-statuses";
+import { RefreshUsageForm } from "@/modules/platform/components/usage-forms";
 import { getTenantUsage, nearLimit } from "@/modules/platform/usage";
 
 const copy = platformMessages.usage;
@@ -27,7 +27,7 @@ export async function TenantUsage({
   slug: string;
   tenantStatus: string;
 }) {
-  if (!(BACKED_UP_STATUSES as string[]).includes(tenantStatus)) {
+  if (!(STATUSES_WITH_DATABASE as string[]).includes(tenantStatus)) {
     return null;
   }
   const usage = await getTenantUsage(id);

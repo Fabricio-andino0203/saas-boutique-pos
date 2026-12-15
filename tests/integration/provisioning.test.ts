@@ -176,13 +176,6 @@ describe("registering a business end to end", () => {
     // La contraseña la puso el equipo de la plataforma: la propietaria tiene que elegir una propia al entrar.
     expect(session.mustChangePassword).toBe(true);
 
-    // Su primer respaldo quedó pedido al activarlo, sin esperar a la noche.
-    expect(
-      await controlTestDb.tenantBackup.findMany({ where: { tenantId: tenant.id } }),
-    ).toMatchObject([
-      { scope: "TENANT", database: tenant.dbName, trigger: "SCHEDULED", status: "REQUESTED" },
-    ]);
-
     // Quedó en la auditoría, sin ningún secreto.
     const audit = await controlTestDb.platformAuditLog.findMany({
       where: { tenantId: tenant.id },

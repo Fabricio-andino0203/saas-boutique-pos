@@ -14,10 +14,8 @@ export function describeAlert(alert: PlatformAlert): { text: string; href: strin
 
   const href = alert.slug
     ? `/negocios/${alert.slug}`
-    : alert.code.startsWith("backup") || alert.code === "retired_databases"
-      ? "/respaldos"
-      : alert.code === "support_open"
-        ? "/negocios"
-        : "/negocios/revision";
+    : alert.code === "support_open"
+      ? "/negocios"
+      : "/negocios/revision";
   return { text, href };
 }

@@ -61,7 +61,7 @@ pnpm db:reset       # reset + migrate + seed (solo local)
 pnpm admin:create-owner   # primer arranque de una instalación real: crea al propietario (sin usuarios de demo)
 pnpm job:expire-layaways  # tarea diaria: vence apartados con el plazo cumplido
 pnpm subir "qué cambió"   # guarda y sube a GitHub (main) con protecciones; también `subir.cmd` con doble clic (docs/PLANTILLA_ACTUALIZACION.md §1)
-pnpm db:verify         # revisa que los libros cuadran (después de restaurar un respaldo; VERIFY_DATABASE=<base>)
+pnpm db:verify         # revisa que los libros cuadran (VERIFY_DATABASE=<base>)
 pnpm control:setup     # SaaS: crea (si falta) y migra la base central de la plataforma (ver docs/SAAS_ETAPA_1.md)
 pnpm platform:create-admin | platform:reset-2fa | platform:unlock | platform:gen-key | platform:rotate-key   # SaaS: superadministradores y llave maestra
 pnpm platform:adopt-store --slug <subdominio> --name "<negocio>"   # SaaS: registra la tienda en uso (DATABASE_URL) como el negocio #1, sin tocar sus datos (docs/SAAS_ETAPA_2.md)
@@ -69,7 +69,6 @@ pnpm platform:suspend <subdominio> | platform:reactivate <subdominio> | platform
 pnpm job:expire-layaways --all     # con TENANCY_MODE=multi: recorre todos los negocios (los demás comandos de negocio llevan --tenant <subdominio>)
 pnpm tenants:provision | tenants:resume <s> | tenants:undo <s> | tenants:migrate | tenants:canary <s> on|off | tenants:reconcile | tenants:delete <s> | tenants:cancel-delete <s> | tenants:archive <s>   # SaaS: alta, actualización y baja de negocios (docs/SAAS_ETAPA_3.md)
 pnpm billing:sweep | billing:seed-plans | billing:plans | billing:status <s> | billing:assign <s> | billing:pay <s>   # SaaS: planes, suscripciones y cobros; el barrido corre a diario (docs/SAAS_ETAPA_4.md)
-pnpm backups:status | backups:list <s> | backups:request <s>|--control | backups:retired | backups:final <base> | backups:drop <base> --confirm <base> | tenants:relink <s>   # SaaS: respaldos por negocio, restauración y borrado guiado (docs/SAAS_ETAPA_5.md)
 pnpm usage:collect | usage:show <s> | alerts:check   # SaaS: fotos de uso (solo números) y alertas de la plataforma; corren a diario (RUNBOOK §16)
 pnpm tenants:limit-store <s>   # SaaS: le da a la tienda adoptada (#1) su propio rol limitado de base de datos en vez de la cuenta principal (RUNBOOK §17)
 pnpm capacity:provision | capacity:run | capacity:http | pgbouncer:setup   # SaaS: pruebas de capacidad con cientos de negocios (SOLO en un servidor desechable, con CAPACITY_CONFIRM=<base central>) y la preparación opcional de PgBouncer (docs/SAAS_ETAPA_6.md)
@@ -151,7 +150,7 @@ Estas reglas existen porque un error aquí descuadra caja o inventario. Si una t
 | `docs/UX.md` | Cómo debe sentirse: pantallas, atajos, copy, accesibilidad |
 | `docs/ROADMAP.md` | En qué orden: fases, entregables, criterios de aceptación, prompts |
 | `docs/DECISIONS_PENDING.md` | Preguntas abiertas y el valor por defecto asumido |
-| `docs/RUNBOOK.md` | Operar el servidor: instalar, actualizar, respaldar, restaurar, incidentes |
+| `docs/RUNBOOK.md` | Operar el servidor: instalar, actualizar, incidentes (los respaldos se quitaron: ver §5) |
 | `docs/PLANTILLA_ACTUALIZACION.md` | Plantilla paso a paso para subir una versión a Railway a mano (push, registros esperados, comprobaciones, volver atrás) |
 | `docs/manual/` | Manuales de uso por rol (cajero en 1 página, gerente, propietario, almacén) |
 | `docs/CAPACITACION.md` · `docs/UX_FEEDBACK.md` | Capacitación de 10 minutos y registro de fricciones de uso |

@@ -6,7 +6,7 @@ import { adminUrlFor, dropTenantResources } from "@/lib/tenancy/provision-steps"
 import { closeAllTenantClients } from "@/lib/tenancy/tenant-clients";
 import { setProcessDefaultTenant } from "@/lib/tenancy/tenant-context";
 import { setVault } from "@/lib/tenancy/vault";
-import { collectAlerts, needsAction, STALLED_AFTER_MS } from "@/modules/platform/alerts";
+import { collectAlerts, needsAction } from "@/modules/platform/alerts";
 import { assignPlan, createPlan } from "@/modules/platform/billing";
 import { startProvisioning } from "@/modules/platform/provisioning";
 import {
@@ -203,112 +203,15 @@ describe("usage snapshots", () => {
 describe("alerts", () => {
   const deps = () => ({ client: controlTestDb, now: () => NOW, reconcile: false });
 
-  async function okBackup(tenantId: string | null, database: string, at: Date) {
-    return controlTestDb.tenantBackup.create({
-      data: {
-        scope: tenantId === null ? "CONTROL" : "TENANT",
-        tenantId,
-        database,
-        trigger: "SCHEDULED",
-        status: "OK",
-        fileName: `x-${database}.dump.enc`,
-        bytes: 1000,
-        checksum: "c".repeat(64),
-        verifiedAt: at,
-        finishedAt: at,
-        requestedAt: at,
-      },
-    });
-  }
-
   it("is empty when everything is fine", async () => {
-    const tenant = await operatingTenant("sano");
-    await okBackup(tenant.id, tenant.dbName!, ago(HOUR));
-    await okBackup(null, "boutique_pos_control", ago(HOUR));
+    await operatingTenant("sano");
     const alerts = await collectAlerts(deps());
     expect(alerts).toEqual([]);
     expect(needsAction(alerts)).toBe(false);
   });
 
-  it("raises grave alerts for a failed backup, a business with none, a stale control backup and a business in maintenance", async () => {
-    const [failed, never, broken] = await Promise.all([
-      operatingTenant("fallido"),
-      operatingTenant("sin-respaldo"),
-      operatingTenant("en-mantenimiento", "MIGRATION_FAILED"),
-    ]);
-    await okBackup(failed.id, failed.dbName!, ago(40 * HOUR));
-    await controlTestDb.tenantBackup.create({
-      data: {
-        scope: "TENANT",
-        tenantId: failed.id,
-        database: failed.dbName!,
-        trigger: "SCHEDULED",
-        status: "FAILED",
-        finishedAt: ago(2 * HOUR),
-        error: "x",
-      },
-    });
-    await okBackup(broken.id, broken.dbName!, ago(HOUR));
-    await okBackup(null, "boutique_pos_control", ago(30 * HOUR));
-    void never;
-
-    const alerts = await collectAlerts(deps());
-    const summary = alerts.map(
-      (alert) => `${alert.severity}:${alert.code}:${alert.slug ?? alert.detail ?? ""}`,
-    );
-    expect(summary).toEqual(
-      expect.arrayContaining([
-        "critical:backup_failed:fallido",
-        "critical:backup_never:sin-respaldo",
-        "critical:migration_failed:en-mantenimiento",
-        "warning:backup_stale:control",
-      ]),
-    );
-    expect(needsAction(alerts)).toBe(true);
-    // Lo grave va primero.
-    expect(alerts[0]?.severity).toBe("critical");
-    expect(alerts.at(-1)?.severity).not.toBe("critical");
-  });
-
-  it("notices when the backup service is not taking requests", async () => {
-    const tenant = await operatingTenant("espera");
-    await okBackup(tenant.id, tenant.dbName!, ago(HOUR));
-    await okBackup(null, "boutique_pos_control", ago(HOUR));
-    await controlTestDb.tenantBackup.create({
-      data: {
-        scope: "TENANT",
-        tenantId: tenant.id,
-        database: tenant.dbName!,
-        trigger: "MANUAL",
-        status: "REQUESTED",
-        requestedAt: new Date(NOW.getTime() - STALLED_AFTER_MS - 1000),
-      },
-    });
-    const alerts = await collectAlerts(deps());
-    expect(alerts).toEqual([{ code: "backup_service_stalled", severity: "critical", detail: "1" }]);
-  });
-
-  it("does not worry about a request that was just made", async () => {
-    const tenant = await operatingTenant("reciente");
-    await okBackup(tenant.id, tenant.dbName!, ago(HOUR));
-    await okBackup(null, "boutique_pos_control", ago(HOUR));
-    await controlTestDb.tenantBackup.create({
-      data: {
-        scope: "TENANT",
-        tenantId: tenant.id,
-        database: tenant.dbName!,
-        trigger: "MANUAL",
-        status: "REQUESTED",
-        requestedAt: ago(60_000),
-      },
-    });
-    expect(await collectAlerts(deps())).toEqual([]);
-  });
-
   it("flags a business near the cap of its plan as information, which does not make the check fail", async () => {
     const tenant = await operatingTenant("casi-lleno");
-    await okBackup(tenant.id, tenant.dbName!, ago(HOUR));
-    await okBackup(null, "boutique_pos_control", ago(HOUR));
     const plan = await createPlan(
       {
         name: "Tope",
